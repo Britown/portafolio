@@ -60,3 +60,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #24
 .fig-inner{width:100%;max-width:1072px;font-family:"IBM Plex Mono",monospace;font-size:13px}
 @media (max-width:1199px){.fig-wrap{padding:0 40px 24px}}
 @media (max-width:809px){.fig-wrap{padding:0 24px 24px}}
+
+/* Correo en el CTA oscuro de los casos */
+.cta-mail{color:rgb(246,244,239);font-size:17px;letter-spacing:-0.085px}
