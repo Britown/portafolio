@@ -395,3 +395,10 @@
 @media (hover: hover) { .n-LDwHSuFRX:hover{transform: translate(0px, -6px) scale(1); box-shadow: 0px 24px 48px 0px rgba(14,14,12,0.10);} }
 .n-u5uk44PF6{transition: transform 0.45s cubic-bezier(0.25, 1.1, 0.4, 1.05), box-shadow 0.45s cubic-bezier(0.25, 1.1, 0.4, 1.05), opacity 0.45s cubic-bezier(0.25, 1.1, 0.4, 1.05);}
 @media (hover: hover) { .n-u5uk44PF6:hover{transform: translate(0px, -6px) scale(1); box-shadow: 0px 24px 48px 0px rgba(14,14,12,0.10);} }
+/* Trayectoria: eyebrow arriba y bloques en 2 columnas (patrón Z, de lo más reciente a lo más antiguo) */
+.n-LxEihJhKY{flex-direction:column;gap:16px}
+.n-TceE6m4nj,.n-L0XoSR6NB{flex:0 0 auto;align-self:stretch;width:100%;min-width:0}
+.n-L0XoSR6NB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-items:stretch}
+@media (max-width: 809.98px){.n-L0XoSR6NB{grid-template-columns:1fr}}
+/* Hero: menos aire arriba y la card alineada con el inicio del texto */
+@media (min-width:1200px){.n-i0lWnJf2J{padding-top:64px}.n-Yp8ffwqfn{align-items:flex-start}}

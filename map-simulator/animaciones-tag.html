@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Microinteracciones: Dot a Tag</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+    body { 
+      background: #e0e4e8; 
+      display: flex; justify-content: center; align-items: center; 
+      height: 100vh; margin: 0; gap: 60px; 
+    }
+
+    /* Contenedor principal de la demo */
+    .demo-container {
+      display: flex; flex-direction: column; align-items: center; gap: 40px;
+    }
+
+    .label {
+      color: #555; font-size: 12px; font-weight: bold; text-transform: uppercase;
+      letter-spacing: 1px; text-align: center;
+    }
+
+    /* ==== EL COMPONENTE ==== */
+    .marker-wrapper {
+      position: relative; width: 60px; height: 60px; 
+      display: flex; justify-content: center; align-items: flex-end;
+      cursor: pointer;
+    }
+
+    /* Área táctil segura (Hit Area) */
+    .marker-wrapper::before {
+      content: ''; position: absolute; bottom: -15px; width: 48px; height: 48px;
+      border-radius: 50%; background: rgba(0,0,0,0.05); /* Visible solo para la demo */
+    }
+
+    /* Estado 1: Dot */
+    .dot {
+      width: 14px; height: 14px; background: #1890ff; 
+      border: 2px solid #fff; border-radius: 50%;
+      position: absolute; bottom: 2px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    /* Estado 2: Tag */
+    .tag {
+      background: #fff; color: #111; font-size: 14px;
+      padding: 0 12px; height: 34px; border-radius: 17px;
+      display: flex; justify-content: center; align-items: center;
+      position: absolute; bottom: 12px; white-space: nowrap;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
+      
+      /* CRÍTICO: Anclaje de la transformación */
+      transform-origin: bottom center;
+    }
+
+    .tag::after {
+      content: ''; position: absolute; bottom: -4px; left: 50%; margin-left: -5px;
+      border-width: 5px 5px 0; border-style: solid; border-color: #fff transparent;
+    }
+
+    /* ==== COREOGRAFÍA (La lógica que sugeriste) ==== */
+    /* Estado Inicial (Vista de Dot) */
+    .marker-wrapper .tag {
+      opacity: 0;
+      /* Nace más abajo (translateY) y ligeramente más pequeño */
+      transform: translateY(12px) scale(0.9);
+      pointer-events: none;
+    }
+    .marker-wrapper .dot {
+      opacity: 1; transform: scale(1);
+    }
+
+    /* Estado Activo (Vista de Tag al hacer clic) */
+    .marker-wrapper.active .tag {
+      opacity: 1;
+      /* Sube a su posición original */
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .marker-wrapper.active .dot {
+      opacity: 0;
+      /* Se hunde y desaparece */
+      transform: translateY(4px) scale(0.5);
+    }
+
+    /* ==== CURVAS DE ANIMACIÓN (EASING) ==== */
+    
+    /* 1. Curva Suave (Smooth Ease-Out) */
+    .ease-smooth .tag, .ease-smooth .dot {
+      transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* 2. Curva Elástica (Spring/Rebote sutil) */
+    .ease-spring .tag, .ease-spring .dot {
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 3. Curva Rápida (Snappy) */
+    .ease-snappy .tag, .ease-snappy .dot {
+      transition: all 0.25s cubic-bezier(0.4, 0.0, 0.2, 1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Demo 1: Suave -->
+  <div class="demo-container">
+    <div class="label">1. Ease Suave<br><span style="font-size:9px; color:#888;">(Tu recomendación)</span></div>
+    <div class="marker-wrapper ease-smooth" onclick="this.classList.toggle('active')">
+      <div class="dot"></div>
+      <div class="tag">$1.2M</div>
+    </div>
+  </div>
+
+  <!-- Demo 2: Elástica -->
+  <div class="demo-container">
+    <div class="label">2. Spring<br><span style="font-size:9px; color:#888;">(Rebote Táctil)</span></div>
+    <div class="marker-wrapper ease-spring" onclick="this.classList.toggle('active')">
+      <div class="dot"></div>
+      <div class="tag">$1.2M</div>
+    </div>
+  </div>
+
+  <!-- Demo 3: Rápida -->
+  <div class="demo-container">
+    <div class="label">3. Snappy<br><span style="font-size:9px; color:#888;">(Alta velocidad)</span></div>
+    <div class="marker-wrapper ease-snappy" onclick="this.classList.toggle('active')">
+      <div class="dot"></div>
+      <div class="tag">$1.2M</div>
+    </div>
+  </div>
+
+</body>
+</html>

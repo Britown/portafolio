@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map UI Design System Pro (Full Customization & Reset)</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <style>
+    /* ==== DESIGN TOKENS DINÁMICOS ==== */
+    :root { 
+      --ui-bg: #1e1e24; --ui-panel: #2a2a32; --ui-text: #f5f5f7; --accent: #4facfe;
+      
+      /* TAG */
+      --tag-bg: #ffffff; --tag-color: #111111; --tag-fz: 14px; --tag-h: 34px; 
+      --tag-bw: 0px; --tag-bc: #dddddd; --tag-shadow: none;
+
+      /* CLUSTER */
+      --cluster-bg: #ffffff; --cluster-color: #111111; --cluster-fz: 15px; --cluster-size: 40px; 
+      --cluster-bw: 2px; --cluster-bc: #1e1e24; --cluster-shadow: none;
+
+      /* DOT */
+      --dot-bg: #1890ff; --dot-size: 14px; 
+      --dot-bw: 2px; --dot-bc: #ffffff; --dot-shadow: none;
+    }
+    
+    * { box-sizing: border-box; font-family: "Proxima Nova", "Montserrat", sans-serif; }
+    body { margin: 0; padding: 0; display: flex; flex-direction: row; height: 100vh; overflow: hidden; background: #000; }
+
+    /* ==== SIDEBARS ==== */
+    .sidebar {
+      width: 340px; background: var(--ui-bg); color: var(--ui-text);
+      padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;
+      overflow-y: auto; box-shadow: 0 0 15px rgba(0,0,0,0.8); z-index: 1000;
+    }
+    .sidebar.right-panel { background: #16161a; width: 350px; border-left: 1px solid rgba(255,255,255,0.1); }
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+    .sidebar h2 { margin: 0; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; color: #fff;}
+    .sidebar p.subtitle { margin: 0 0 10px 0; font-size: 12px; color: #aaa; }
+    
+    .control-group { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    label { font-size: 11px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .val-display { color: var(--accent); font-weight: normal; font-size: 10.5px; }
+
+    /* ==== SLIDERS Y BOTONES ==== */
+    input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; padding: 4px 0; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 14px; width: 14px; border-radius: 50%; background: #fff; cursor: pointer; margin-top: -5px; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+    input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: rgba(255,255,255,0.2); border-radius: 2px; }
+    .hue-slider::-webkit-slider-runnable-track { background: linear-gradient(to right, #ffffff 0%, #f00 10%, #ff0 25%, #0f0 40%, #0ff 55%, #00f 70%, #f0f 85%, #222222 100%); }
+    .gray-slider::-webkit-slider-runnable-track { background: linear-gradient(to right, #ffffff, #000000); }
+
+    .btn-group { display: flex; gap: 8px; margin-bottom: 4px; }
+    .toggle-btn { flex: 1; background: var(--accent); color: #fff; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 12px; }
+    .toggle-btn:hover { filter: brightness(1.1); }
+    .reset-btn { background: #3c3c46; color: #ccc; border: 1px solid rgba(255,255,255,0.1); padding: 10px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 12px; }
+    .reset-btn:hover { background: #4a4a55; color: #fff; }
+
+    .section-title { margin-top: 6px; color: var(--accent); font-size: 10px; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; }
+
+    /* ==== ÁREA DEL MAPA ==== */
+    .map-area { flex: 1; position: relative; min-width: 300px; }
+    #realMap { width: 100%; height: 100%; }
+    .map-tiles-filter { transition: filter 0.3s; }
+
+    /* ==== TARJETAS UX ==== */
+    .ux-card { background: var(--ui-panel); padding: 14px; border-radius: 8px; border-left: 3px solid var(--accent); margin-bottom: 8px; }
+    .ux-card.dynamic { border-left-color: #ff5a5f; background: rgba(255, 90, 95, 0.1); }
+    .ux-card h4 { margin: 0 0 6px 0; font-size: 12px; color: #fff; display: flex; justify-content: space-between; align-items: center;}
+    .ux-card h4 span { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: normal; }
+    .ux-card p { margin: 0; font-size: 11.5px; color: #ccc; line-height: 1.4; }
+
+    /* ==== COMPONENTES UI (MAPA) ==== */
+    .custom-leaflet-icon { background: transparent; border: none; outline: none; }
+    
+    /* SOLUCIÓN AL TRASLAPO: El hover fuerza la elevación del z-index */
+    .custom-leaflet-icon:hover { z-index: 1000 !important; }
+    
+    .marker-ui { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 100%; height: 100%; pointer-events: none; }
+
+    /* 1. CLUSTER */
+    .cluster-ui {
+      background: var(--cluster-bg); color: var(--cluster-color);
+      width: var(--cluster-size); height: var(--cluster-size); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: var(--cluster-fz); box-shadow: var(--cluster-shadow);
+      border: var(--cluster-bw) solid var(--cluster-bc); 
+      transition: transform 0.2s, width 0.3s, height 0.3s;
+      pointer-events: auto;
+    }
+    .cluster-ui:hover { transform: scale(1.05); }
+
+    /* 2. DOT */
+    .dot {
+      width: var(--dot-size); height: var(--dot-size); border-radius: 50%;
+      position: absolute; bottom: calc(var(--dot-size) / -2); left: 50%; margin-left: calc(var(--dot-size) / -2);
+      background: var(--dot-bg); border: var(--dot-bw) solid var(--dot-bc);
+      box-shadow: var(--dot-shadow); pointer-events: auto; cursor: pointer; transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .dot::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; }
+
+    /* 3. TAG */
+    .tag {
+      position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+      background: var(--tag-bg); color: var(--tag-color); font-size: var(--tag-fz); font-weight: 700;
+      padding: 0 calc(var(--tag-h) / 3); height: var(--tag-h); min-width: calc(var(--tag-h) * 2); border-radius: calc(var(--tag-h) / 2); 
+      display: flex; align-items: center; justify-content: center;
+      border: var(--tag-bw) solid var(--tag-bc); box-shadow: var(--tag-shadow); 
+      pointer-events: auto; cursor: pointer; transform-origin: bottom center; 
+      transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 1; 
+    }
+    
+    .tag::after {
+      content: ''; position: absolute; bottom: calc((var(--tag-h) * -0.15) - (var(--tag-bw) / 2)); left: 50%; 
+      width: calc(var(--tag-h) * 0.3); height: calc(var(--tag-h) * 0.3); background: var(--tag-bg);
+      border-right: var(--tag-bw) solid var(--tag-bc); border-bottom: var(--tag-bw) solid var(--tag-bc);
+      transform: translateX(-50%) rotate(45deg); z-index: -1; 
+    }
+
+    /* MICROINTERACCIÓN */
+    .state-dots .tag { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.9); pointer-events: none; }
+    .state-dots .dot { opacity: 1; transform: scale(1); }
+    .state-tags .tag { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    .state-tags .dot { opacity: 0; transform: scale(0.5); pointer-events: none; }
+  </style>
+</head>
+<body class="state-dots">
+
+  <!-- ==== CONTROLES (IZQUIERDA) ==== -->
+  <div class="sidebar">
+    <h2>Design Tokens</h2>
+    
+    <div class="btn-group">
+      <button class="toggle-btn" id="btnToggle" onclick="toggleState()">Modo: VISTA DE DOTS</button>
+      <button class="reset-btn" onclick="resetDefaults()" title="Restaurar parámetros iniciales">⟲ Reset</button>
+    </div>
+    
+    <div class="section-title">Mapa General</div>
+    <div class="control-group">
+      <label>Densidad <span class="val-display" id="valDensity">600</span></label>
+      <input type="range" id="inpDensity" min="10" max="2000" step="10" value="600" oninput="generateDataAndRender()">
+    </div>
+    <div class="control-group">
+      <label>Zoom Nivel <span class="val-display" id="valZoom">13</span></label>
+      <input type="range" id="inpZoom" min="10" max="18" value="13" oninput="changeMapZoom()">
+    </div>
+    <div class="control-group">
+      <label>Atenuación Muted <span class="val-display" id="valMapMute">0%</span></label>
+      <input type="range" id="inpMapMute" min="0" max="100" value="0" oninput="updateCSSVariables()">
+    </div>
+
+    <!-- 1. TAGS -->
+    <div class="section-title">1. Tags (Precio)</div>
+    <div class="control-group">
+      <label>Tamaño de Fuente <span class="val-display" id="valTagSize">14px</span></label>
+      <input type="range" id="inpTagSize" min="10" max="18" value="14" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Altura / Tamaño <span class="val-display" id="valTagHeight">34px</span></label>
+      <input type="range" id="inpTagHeight" min="24" max="54" value="34" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Color Fondo (Hue) <span class="val-display" id="valTagBg">Blanco</span></label>
+      <input type="range" class="hue-slider" id="inpTagBg" min="0" max="360" value="0" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Color Texto <span class="val-display" id="valTagColor">Oscuro</span></label>
+      <input type="range" class="gray-slider" id="inpTagColor" min="0" max="100" value="100" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Grosor Borde <span class="val-display" id="valTagBw">0px</span></label>
+      <input type="range" id="inpTagBw" min="0" max="4" value="0" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Color Borde (Hue) <span class="val-display" id="valTagBc">Blanco</span></label>
+      <input type="range" class="hue-slider" id="inpTagBc" min="0" max="360" value="0" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Sombra Paralela <span class="val-display" id="valTagShadow">3</span></label>
+      <input type="range" id="inpTagShadow" min="0" max="8" value="3" oninput="updateCSSVariables()">
+    </div>
+
+    <!-- 2. CLUSTER -->
+    <div class="section-title">2. Clústeres (Agrupadores)</div>
+    <div class="control-group">
+      <label>Diámetro Visual <span class="val-display" id="valClusterSize">40px</span></label>
+      <input type="range" id="inpClusterSize" min="20" max="120" value="40" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Distancia Agrupamiento <span class="val-display" id="valClusterRadius">50px</span></label>
+      <input type="range" id="inpClusterRadius" min="10" max="150" value="50" oninput="rebuildClusterGroup()">
+    </div>
+    <div class="control-group">
+      <label>Sombra Paralela <span class="val-display" id="valClusterShadow">2</span></label>
+      <input type="range" id="inpClusterShadow" min="0" max="8" value="2" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Tamaño de Fuente <span class="val-display" id="valClusterFz">15px</span></label>
+      <input type="range" id="inpClusterFz" min="10" max="22" value="15" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Color Fondo (Hue) <span class="val-display" id="valClusterBg">Blanco</span></label>
+      <input type="range" class="hue-slider" id="inpClusterBg" min="0" max="360" value="0" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Color Texto <span class="val-display" id="valClusterColor">Oscuro</span></label>
+      <input type="range" class="gray-slider" id="inpClusterColor" min="0" max="100" value="100" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Grosor Borde <span class="val-display" id="valClusterBw">2px</span></label>
+      <input type="range" id="inpClusterBw" min="0" max="6" value="2" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Color Borde (Hue) <span class="val-display" id="valClusterBc">Oscuro</span></label>
+      <input type="range" class="hue-slider" id="inpClusterBc" min="0" max="360" value="360" oninput="updateCSSVariables()">
+    </div>
+
+    <!-- 3. DOTS -->
+    <div class="section-title">3. Dots (Puntos)</div>
+    <div class="control-group">
+      <label>Diámetro <span class="val-display" id="valDotSize">14px</span></label>
+      <input type="range" id="inpDotSize" min="8" max="24" value="14" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Color Fondo (Hue) <span class="val-display" id="valDotBg">210°</span></label>
+      <input type="range" class="hue-slider" id="inpDotBg" min="0" max="360" value="210" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Grosor Borde <span class="val-display" id="valDotBw">2px</span></label>
+      <input type="range" id="inpDotBw" min="0" max="6" value="2" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Color Borde (Hue) <span class="val-display" id="valDotBc">Blanco</span></label>
+      <input type="range" class="hue-slider" id="inpDotBc" min="0" max="360" value="0" oninput="updateCSSVariables()">
+    </div>
+    <div class="control-group">
+      <label>Sombra Paralela <span class="val-display" id="valDotShadow">1</span></label>
+      <input type="range" id="inpDotShadow" min="0" max="8" value="1" oninput="updateCSSVariables()">
+    </div>
+  </div>
+
+  <!-- ==== MAPA ==== -->
+  <div class="map-area">
+    <div id="realMap"></div>
+  </div>
+
+  <!-- ==== UX CARDS ==== -->
+  <div class="sidebar right-panel">
+    <h2>Guías UX / UI</h2>
+    <div class="ux-card dynamic">
+      <h4>Estado Actual <span id="lblZoomNum">Z: 13</span></h4>
+      <p id="zoomGuidelineText">Cargando contexto...</p>
+    </div>
+    
+    <!-- NUEVA TARJETA DE TRASLAPO -->
+    <div class="ux-card">
+      <h4>Figura-Fondo y Traslapo <span>Gestalt / Z-Index</span></h4>
+      <p>Cuando la densidad genera superposición, el cerebro necesita distinguir los límites. Los <strong>bordes de contraste</strong> evitan que UIs del mismo color se fusionen. Además, el elemento bajo interacción (Hover/Tap) debe elevarse temporalmente al primer plano (<i>Z-Index</i>) para garantizar su legibilidad inmediata y no perder el contexto visual.</p>
+    </div>
+
+    <div class="ux-card">
+      <h4>Elevación de Tags (Sombras)</h4>
+      <p>El tag activo (Precio) siempre debe tener mayor elevación (sombra más intensa) que los dots para denotar jerarquía interactiva.</p>
+    </div>
+  </div>
+
+  <script>
+    const map = L.map('realMap', { zoomControl: false }).setView([-33.376, -70.635], 13);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    // ==== MAPA BASE ====
+    // Servidor alternativo de mosaicos OSM sin API key.
+    const BASE_TILE_FILTER = 'grayscale(1) contrast(0.85) brightness(1.08)';
+    const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      subdomains: 'abc',
+      className: 'map-tiles-filter',
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let markersCluster = null;
+
+    function rebuildClusterGroup() {
+      const spatialRadius = parseInt(document.getElementById('inpClusterRadius').value);
+      document.getElementById('valClusterRadius').innerText = spatialRadius + 'px';
+
+      if (markersCluster) {
+        markersCluster.clearLayers();
+        map.removeLayer(markersCluster);
+      }
+
+      markersCluster = L.markerClusterGroup({
+        maxClusterRadius: spatialRadius,
+        disableClusteringAtZoom: 17,
+        spiderfyOnMaxZoom: true,
+        iconCreateFunction: function(cluster) {
+          const size = parseInt(document.getElementById('inpClusterSize').value);
+          return L.divIcon({
+            html: `<div class="cluster-ui">${cluster.getChildCount()}</div>`,
+            className: 'custom-leaflet-icon',
+            iconSize: L.point(size, size),
+            iconAnchor: L.point(size / 2, size / 2)
+          });
+        }
+      });
+      map.addLayer(markersCluster);
+      generateDataAndRender();
+    }
+
+    let isTagState = false;
+    
+    function generateDataAndRender() {
+      const density = parseInt(document.getElementById('inpDensity').value);
+      document.getElementById('valDensity').innerText = density;
+      markersCluster.clearLayers();
+      for (let i = 0; i < density; i++) {
+        const lat = -33.376 + (Math.random() - 0.5) * 0.15;
+        const lng = -70.635 + (Math.random() - 0.5) * 0.15;
+        const customIcon = L.divIcon({ className: 'custom-leaflet-icon', html: `<div class="marker-ui"><div class="dot"></div><div class="tag">$1.2M</div></div>`, iconSize: [0, 0], iconAnchor: [0, 0] });
+        markersCluster.addLayer(L.marker([lat, lng], { icon: customIcon }));
+      }
+    }
+
+    function changeMapZoom() { map.setZoom(document.getElementById('inpZoom').value); }
+    map.on('zoomend', function() {
+      const cz = map.getZoom();
+      document.getElementById('inpZoom').value = cz;
+      document.getElementById('valZoom').innerText = cz;
+      document.getElementById('lblZoomNum').innerText = 'Zoom: ' + cz;
+      
+      const txt = document.getElementById('zoomGuidelineText');
+      if (cz <= 12) txt.innerHTML = "<strong>Nivel Ciudad:</strong> Clústeres activos. Los Tags saturarían la interfaz.";
+      else if (cz <= 15) txt.innerHTML = "<strong>Nivel Barrio:</strong> <i>Dots</i> recomendados. Muestran densidad sin ruido textual.";
+      else txt.innerHTML = "<strong>Nivel Calle:</strong> Zona segura para <i>Tags de Precio</i> interactivos.";
+    });
+
+    // Utilidad de Color
+    function getHsla(hue) {
+      if (hue == 0) return '#ffffff';
+      if (hue == 360) return '#222222';
+      return `hsl(${hue}, 80%, 50%)`;
+    }
+    function getTextColor(val) {
+      if (val == 0) return '#ffffff';
+      if (val == 100) return '#111111';
+      return `hsl(0, 0%, ${100-val}%)`;
+    }
+    function getShadow(int) {
+      if (int == 0) return 'none';
+      return `0px ${int}px ${int * 2}px rgba(0,0,0,0.12), 0px ${int * 2.5}px ${int * 5}px rgba(0,0,0,0.18)`;
+    }
+
+    function updateCSSVariables() {
+      const root = document.documentElement;
+      const mute = document.getElementById('inpMapMute').value;
+      
+      // 1. TAG
+      const tagBg = document.getElementById('inpTagBg').value;
+      const tagColor = document.getElementById('inpTagColor').value;
+      const tagBw = document.getElementById('inpTagBw').value;
+      const tagBc = document.getElementById('inpTagBc').value;
+      const tagHeight = document.getElementById('inpTagHeight').value;
+      
+      document.getElementById('valTagBg').innerText = tagBg == 0 ? 'Blanco' : (tagBg == 360 ? 'Oscuro' : tagBg+'°');
+      document.getElementById('valTagColor').innerText = tagColor == 0 ? 'Blanco' : (tagColor == 100 ? 'Oscuro' : 'Gris');
+      document.getElementById('valTagSize').innerText = document.getElementById('inpTagSize').value + 'px';
+      document.getElementById('valTagHeight').innerText = tagHeight + 'px';
+      document.getElementById('valTagBw').innerText = tagBw + 'px';
+      document.getElementById('valTagBc').innerText = tagBc == 0 ? 'Blanco' : (tagBc == 360 ? 'Oscuro' : tagBc+'°');
+      document.getElementById('valTagShadow').innerText = document.getElementById('inpTagShadow').value;
+
+      root.style.setProperty('--tag-bg', getHsla(tagBg));
+      root.style.setProperty('--tag-color', getTextColor(tagColor));
+      root.style.setProperty('--tag-fz', document.getElementById('inpTagSize').value + 'px');
+      root.style.setProperty('--tag-h', tagHeight + 'px');
+      root.style.setProperty('--tag-bw', tagBw + 'px');
+      root.style.setProperty('--tag-bc', getHsla(tagBc));
+      root.style.setProperty('--tag-shadow', getShadow(document.getElementById('inpTagShadow').value));
+
+      // 2. CLUSTER
+      const cluBg = document.getElementById('inpClusterBg').value;
+      const cluColor = document.getElementById('inpClusterColor').value;
+      const cluBw = document.getElementById('inpClusterBw').value;
+      const cluBc = document.getElementById('inpClusterBc').value;
+      const cluShadow = document.getElementById('inpClusterShadow').value;
+
+      document.getElementById('valClusterBg').innerText = cluBg == 0 ? 'Blanco' : (cluBg == 360 ? 'Oscuro' : cluBg+'°');
+      document.getElementById('valClusterColor').innerText = cluColor == 0 ? 'Blanco' : (cluColor == 100 ? 'Oscuro' : 'Gris');
+      document.getElementById('valClusterSize').innerText = document.getElementById('inpClusterSize').value + 'px';
+      document.getElementById('valClusterFz').innerText = document.getElementById('inpClusterFz').value + 'px';
+      document.getElementById('valClusterBw').innerText = cluBw + 'px';
+      document.getElementById('valClusterBc').innerText = cluBc == 0 ? 'Blanco' : (cluBc == 360 ? 'Oscuro' : cluBc+'°');
+      document.getElementById('valClusterShadow').innerText = cluShadow;
+
+      root.style.setProperty('--cluster-bg', getHsla(cluBg));
+      root.style.setProperty('--cluster-color', getTextColor(cluColor));
+      root.style.setProperty('--cluster-size', document.getElementById('inpClusterSize').value + 'px');
+      root.style.setProperty('--cluster-fz', document.getElementById('inpClusterFz').value + 'px');
+      root.style.setProperty('--cluster-bw', cluBw + 'px');
+      root.style.setProperty('--cluster-bc', getHsla(cluBc));
+      root.style.setProperty('--cluster-shadow', getShadow(cluShadow));
+
+      // 3. DOT
+      const dotBg = document.getElementById('inpDotBg').value;
+      const dotBw = document.getElementById('inpDotBw').value;
+      const dotBc = document.getElementById('inpDotBc').value;
+      const dotShadow = document.getElementById('inpDotShadow').value;
+
+      document.getElementById('valDotBg').innerText = dotBg == 0 ? 'Blanco' : (dotBg == 360 ? 'Oscuro' : dotBg+'°');
+      document.getElementById('valDotSize').innerText = document.getElementById('inpDotSize').value + 'px';
+      document.getElementById('valDotBw').innerText = dotBw + 'px';
+      document.getElementById('valDotBc').innerText = dotBc == 0 ? 'Blanco' : (dotBc == 360 ? 'Oscuro' : dotBc+'°');
+      document.getElementById('valDotShadow').innerText = dotShadow;
+
+      root.style.setProperty('--dot-bg', getHsla(dotBg));
+      root.style.setProperty('--dot-size', document.getElementById('inpDotSize').value + 'px');
+      root.style.setProperty('--dot-bw', dotBw + 'px');
+      root.style.setProperty('--dot-bc', getHsla(dotBc));
+      root.style.setProperty('--dot-shadow', getShadow(dotShadow));
+
+      // Filtro de Mapa
+      document.getElementById('valMapMute').innerText = mute + '%';
+      document.querySelector('.map-tiles-filter').style.filter = `${BASE_TILE_FILTER} brightness(${100 - (mute / 1.5)}%)`.trim();
+
+      if (markersCluster && markersCluster.refreshClusters) {
+        markersCluster.refreshClusters();
+      }
+    }
+
+    function toggleState() {
+      isTagState = !isTagState;
+      const btn = document.getElementById('btnToggle');
+      if (isTagState) { document.body.className = 'state-tags'; btn.innerText = 'Modo: VISTA DE TAGS'; btn.style.background = '#ff5a5f'; } 
+      else { document.body.className = 'state-dots'; btn.innerText = 'Modo: VISTA DE DOTS'; btn.style.background = 'var(--accent)'; }
+    }
+
+    function resetDefaults() {
+      // Entorno
+      document.getElementById('inpDensity').value = 600;
+      document.getElementById('inpZoom').value = 13;
+      document.getElementById('inpMapMute').value = 0;
+      
+      // Tags
+      document.getElementById('inpTagSize').value = 14;
+      document.getElementById('inpTagHeight').value = 34;
+      document.getElementById('inpTagBg').value = 0;
+      document.getElementById('inpTagColor').value = 100;
+      document.getElementById('inpTagBw').value = 0;
+      document.getElementById('inpTagBc').value = 0;
+      document.getElementById('inpTagShadow').value = 3;
+
+      // Cluster
+      document.getElementById('inpClusterSize').value = 40;
+      document.getElementById('inpClusterRadius').value = 50;
+      document.getElementById('inpClusterFz').value = 15;
+      document.getElementById('inpClusterBg').value = 0;
+      document.getElementById('inpClusterColor').value = 100;
+      document.getElementById('inpClusterBw').value = 2;
+      document.getElementById('inpClusterBc').value = 360;
+      document.getElementById('inpClusterShadow').value = 2;
+
+      // Dots
+      document.getElementById('inpDotSize').value = 14;
+      document.getElementById('inpDotBg').value = 210;
+      document.getElementById('inpDotBw').value = 2;
+      document.getElementById('inpDotBc').value = 0;
+      document.getElementById('inpDotShadow').value = 1;
+
+      if (isTagState) toggleState();
+      map.setView([-33.376, -70.635], 13);
+      rebuildClusterGroup();
+      updateCSSVariables();
+    }
+
+    rebuildClusterGroup();
+    updateCSSVariables();
+    map.fire('zoomend'); 
+  </script>
+</body>
+</html>
