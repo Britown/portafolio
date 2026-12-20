@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0BMW7DLS6G"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());gtag('config','G-0BMW7DLS6G');
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';var ev=null,p={link_url:a.href,link_text:(a.textContent||'').trim().slice(0,80)};
+if(/\.pdf($|\?)/i.test(h)&&/cv/i.test(h))ev='descarga_cv';else if(/linkedin\.com/i.test(h))ev='clic_linkedin';else if(/^mailto:/i.test(h))ev='clic_mail';else if(/\/casos\//.test(a.pathname)&&a.hostname===location.hostname)ev='clic_caso';
+if(ev)gtag('event',ev,p);},true);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIS Common Components — Hernán Brito</title>
 <meta name="description" content="Case study: VIS Common Components. Component system and DesignOps at Mercado Libre.">
