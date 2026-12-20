@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://hernanbrito.cl/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/en/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/casos/publicar-desde-patente/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/casos/map-first/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/casos/filtro-por-distancia/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/casos/seller-profile/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/casos/vis-common-components/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/en/casos/publicar-desde-patente/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/en/casos/map-first/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/en/casos/filtro-por-distancia/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/en/casos/seller-profile/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://hernanbrito.cl/en/casos/vis-common-components/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://hernanbrito.cl/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/"/></url>
+  <url><loc>https://hernanbrito.cl/en/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/"/></url>
+  <url><loc>https://hernanbrito.cl/casos/publicar-desde-patente/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/publicar-desde-patente/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/publicar-desde-patente/"/></url>
+  <url><loc>https://hernanbrito.cl/en/casos/publicar-desde-patente/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/publicar-desde-patente/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/publicar-desde-patente/"/></url>
+  <url><loc>https://hernanbrito.cl/casos/map-first/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/map-first/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/map-first/"/></url>
+  <url><loc>https://hernanbrito.cl/en/casos/map-first/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/map-first/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/map-first/"/></url>
+  <url><loc>https://hernanbrito.cl/casos/filtro-por-distancia/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/filtro-por-distancia/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/filtro-por-distancia/"/></url>
+  <url><loc>https://hernanbrito.cl/en/casos/filtro-por-distancia/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/filtro-por-distancia/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/filtro-por-distancia/"/></url>
+  <url><loc>https://hernanbrito.cl/casos/seller-profile/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/seller-profile/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/seller-profile/"/></url>
+  <url><loc>https://hernanbrito.cl/en/casos/seller-profile/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/seller-profile/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/seller-profile/"/></url>
+  <url><loc>https://hernanbrito.cl/casos/vis-common-components/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/vis-common-components/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/vis-common-components/"/></url>
+  <url><loc>https://hernanbrito.cl/en/casos/vis-common-components/</loc><lastmod>2026-12-19</lastmod><xhtml:link rel="alternate" hreflang="es" href="https://hernanbrito.cl/casos/vis-common-components/"/><xhtml:link rel="alternate" hreflang="en" href="https://hernanbrito.cl/en/casos/vis-common-components/"/></url>
+  <url><loc>https://hernanbrito.cl/map-simulator/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://hernanbrito.cl/map-simulator/animaciones-tag.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://hernanbrito.cl/map-simulator/map-playground.html</loc><lastmod>2026-12-19</lastmod></url>
 </urlset>
